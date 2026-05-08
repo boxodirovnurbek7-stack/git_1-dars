@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zamonaviy Texno Blog</title>
+    <style>
+        /* CSS: Dark Mode va Zamonaviy Stil */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e9ecef;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        /* Effektli Blog Kartasi */
+        .blog-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-10px);
+            border-color: #4ecca3;
+        }
+
+        /* Neon Sarlavha */
+        .post-title {
+            color: #4ecca3;
+            font-size: 2rem;
+            margin-top: 0;
+            letter-spacing: 1px;
+        }
+
+        .post-text {
+            line-height: 1.8;
+            font-size: 1.1rem;
+            color: #bdc3c7;
+        }
+
+        /* Diqqat markazi uchun zamonaviy belgi */
+        .highlight-box {
+            background: rgba(78, 204, 163, 0.1);
+            border-left: 4px solid #4ecca3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        /* Tugma: Gradient effektli */
+        .glow-button {
+            background: linear-gradient(45deg, #4ecca3, #45b293);
+            color: #1a1a2e;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .glow-button:hover {
+            box-shadow: 0 0 20px rgba(78, 204, 163, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blog-card">
+        <h2 class="post-title">Kelajak Texnologiyalari</h2>
+        <p class="post-text">
+            Sun'iy idrok va kvant kompyuterlari hayotimizni qanchalik tez o'zgartirishi haqida hech o'ylab ko'rganmisiz?
+        </p>
+        
+        <div class="highlight-box">
+            "Kelajakni bashorat qilishning eng yaxshi yo'li — uni yaratishdir."
+        </div>
+        
+        <p class="post-text">
+            Dasturlashni o'rganish orqali siz nafaqat kod yozasiz, balki insoniyatning keyingi bosqichini qurishda ishtirok etasiz.
+        </p>
+
+        <a href="#" class="glow-button">Ko'proq ma'lumot</a>
+    </div>
+
+</body>
+</html>
