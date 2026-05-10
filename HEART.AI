@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Heart.AI — Aqlli Yordamchi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --heart:#e8365d;--heart-dark:#c0183d;--heart-light:#ff6b8a;
+      --bg:#0a0a0f;--bg2:#12121a;--bg3:#1a1a26;
+      --border:rgba(232,54,93,0.2);--text:#f0f0f5;--muted:#8888aa;
+      --pro:#f5a623;--promax:#a855f7;
+    }
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+    .app{display:flex;height:100vh;overflow:hidden}
+    .sidebar{width:260px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 0;flex-shrink:0}
+    .logo{display:flex;align-items:center;gap:10px;padding:0 20px 24px;border-bottom:1px solid var(--border)}
+    .logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--heart),var(--heart-dark));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+    .logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:var(--text)}
+    .logo-text span{color:var(--heart)}
+    .plan-badge{margin:14px 20px 0;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;cursor:pointer;transition:opacity .2s}
+    .plan-badge:hover{opacity:.8}
+    .plan-badge.free{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.08)}
+    .plan-badge.pro{background:rgba(245,166,35,.12);color:var(--pro);border:1px solid rgba(245,166,35,.25)}
+    .plan-badge.promax{background:rgba(168,85,247,.12);color:var(--promax);border:1px solid rgba(168,85,247,.3)}
+    .nav{padding:16px 12px;flex:1}
+    .nav-section{margin-bottom:20px}
+    .nav-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:0 8px;margin-bottom:6px}
+    .nav-btn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;width:100%;background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;text-align:left;transition:all .15s}
+    .nav-btn:hover{background:rgba(255,255,255,.05);color:var(--text)}
+    .nav-btn.active{background:rgba(232,54,93,.12);color:var(--heart-light)}
+    .nav-btn .badge{margin-left:auto;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600}
+    .nav-btn .badge.pro{background:rgba(245,166,35,.15);color:var(--pro)}
+    .nav-btn .badge.promax{background:rgba(168,85,247,.15);color:var(--promax)}
+    .sidebar-footer{padding:16px 20px;border-top:1px solid var(--border)}
+    .user-info{display:flex;align-items:center;gap:10px}
+    .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--heart),var(--promax));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:white;flex-shrink:0}
+    .user-name{font-size:13px;font-weight:500}
+    .user-plan{font-size:11px;color:var(--muted)}
+    .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+    .topbar{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg2)}
+    .page-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px}
+    .topbar-actions{display:flex;gap:8px}
+    .btn-sm{padding:7px 14px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;border:none}
+    .btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid rgba(255,255,255,.1)}
+    .btn-ghost:hover{background:rgba(255,255,255,.1)}
+    .btn-heart{background:linear-gradient(135deg,var(--heart),var(--heart-dark));color:white}
+    .btn-heart:hover{opacity:.9;transform:translateY(-1px)}
+    .content{flex:1;overflow-y:auto;padding:24px}
+    .panel{display:none;animation:fadeIn .2s ease}
+    .panel.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 130px)}
+    .messages{flex:1;overflow-y:auto;padding-bottom:16px;display:flex;flex-direction:column;gap:16px}
+    .msg{display:flex;gap:10px}
+    .msg.user{flex-direction:row-reverse}
+    .msg-avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+    .msg-avatar.ai{background:linear-gradient(135deg,var(--heart),var(--heart-dark))}
+    .msg-avatar.user{background:linear-gradient(135deg,#4f8ef7,#a855f7)}
+    .msg-bubble{max-width:75%;padding:12px 16px;border-radius:12px;font-size:14px;line-height:1.6}
+    .msg.ai .msg-bubble{background:var(--bg3);border:1px solid var(--border);border-radius:4px 12px 12px 12px}
+    .msg.user .msg-bubble{background:rgba(232,54,93,.15);border:1px solid rgba(232,54,93,.25);border-radius:12px 4px 12px 12px}
+    .msg-time{font-size:11px;color:var(--muted);margin-top:4px}
+    .typing-dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--heart);margin:0 2px;animation:bounce 1.2s infinite}
+    .typing-dots span:nth-child(2){animation-delay:.2s}
+    .typing-dots span:nth-child(3){animation-delay:.4s}
+    @keyframes bounce{0%,80%,100%{transform:scale(.7);opacity:.4}40%{transform:scale(1);opacity:1}}
+    .chat-input-area{border-top:1px solid var(--border);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+    .chat-input-row{display:flex;gap:10px;align-items:flex-end}
+    .chat-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;resize:none;min-height:44px;max-height:120px}
+    .chat-input:focus{outline:none;border-color:var(--heart)}
+    .chat-input::placeholder{color:var(--muted)}
+    .send-btn{width:44px;height:44px;border-radius:10px;background:var(--heart);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:white;flex-shrink:0;transition:all .15s}
+    .send-btn:hover{background:var(--heart-dark);transform:scale(1.05)}
+    .quick-btns{display:flex;gap:8px;flex-wrap:wrap}
+    .quick-btn{padding:6px 12px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--muted);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+    .quick-btn:hover{background:rgba(232,54,93,.1);border-color:var(--border);color:var(--heart-light)}
+    .image-controls{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+    .control-group{display:flex;flex-direction:column;gap:6px}
+    .control-label{font-size:12px;color:var(--muted);font-weight:500}
+    .control-select,.control-input{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px}
+    .control-select:focus,.control-input:focus{outline:none;border-color:var(--heart)}
+    .control-input{width:100%}
+    .prompt-area{margin-bottom:16px}
+    .prompt-textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;resize:vertical;min-height:80px}
+    .prompt-textarea:focus{outline:none;border-color:var(--heart)}
+    .prompt-textarea::placeholder{color:var(--muted)}
+    .generate-btn{width:100%;padding:12px;border-radius:10px;background:linear-gradient(135deg,var(--heart),var(--heart-dark));border:none;color:white;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+    .generate-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,54,93,.3)}
+    .generate-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .image-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+    .image-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;cursor:pointer}
+    .image-card canvas{width:100%;height:100%}
+    .image-card .img-overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;gap:8px}
+    .image-card:hover .img-overlay{opacity:1}
+    .img-action-btn{padding:6px 14px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .version-tabs{display:flex;gap:8px;margin-bottom:20px}
+    .ver-tab{padding:8px 16px;border-radius:8px;border:1px solid;font-size:13px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;transition:all .2s}
+    .ver-tab.free{border-color:rgba(255,255,255,.15);color:var(--muted);background:transparent}
+    .ver-tab.free.active{background:rgba(255,255,255,.08);color:var(--text)}
+    .ver-tab.pro{border-color:rgba(245,166,35,.3);color:var(--pro);background:transparent}
+    .ver-tab.pro.active{background:rgba(245,166,35,.12)}
+    .ver-tab.promax{border-color:rgba(168,85,247,.3);color:var(--promax);background:transparent}
+    .ver-tab.promax.active{background:rgba(168,85,247,.12)}
+    .version-info{padding:14px 16px;border-radius:10px;margin-bottom:20px;border:1px solid;font-size:13px;line-height:1.6}
+    .version-info.free{border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--muted)}
+    .version-info.pro{border-color:rgba(245,166,35,.2);background:rgba(245,166,35,.06);color:#c8861a}
+    .version-info.promax{border-color:rgba(168,85,247,.2);background:rgba(168,85,247,.06);color:#a855f7}
+    .feature-list{display:flex;flex-direction:column;gap:6px}
+    .feature-item{display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.03)}
+    .feat-icon{font-size:16px}
+    .feat-check{margin-left:auto;font-size:16px}
+    .video-progress{margin-top:20px;display:none}
+    .progress-bar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:8px}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--heart),var(--heart-light));border-radius:2px;transition:width .3s}
+    .code-header{display:flex;gap:10px;margin-bottom:16px;align-items:center}
+    .lang-select{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px}
+    .code-request{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px}
+    .code-request::placeholder{color:var(--muted)}
+    .code-request:focus{outline:none;border-color:var(--heart)}
+    .code-output{background:#0d0d14;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+    .code-output-header{padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+    .dot{width:10px;height:10px;border-radius:50%}
+    .code-pre{padding:16px;font-family:'Courier New',monospace;font-size:13px;line-height:1.7;color:#e0e0ff;overflow-x:auto;white-space:pre;min-height:160px}
+    .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .price-card{background:var(--bg3);border-radius:14px;padding:24px;border:1px solid var(--border);transition:transform .2s;position:relative;overflow:hidden}
+    .price-card:hover{transform:translateY(-4px)}
+    .price-card.featured{border-color:rgba(245,166,35,.4)}
+    .price-card.premium{border-color:rgba(168,85,247,.4)}
+    .price-badge{position:absolute;top:-1px;right:16px;padding:4px 10px;border-radius:0 0 8px 8px;font-size:11px;font-weight:700;letter-spacing:.05em}
+    .price-badge.popular{background:var(--pro);color:#1a0e00}
+    .price-badge.best{background:var(--promax);color:white}
+    .price-name{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:4px}
+    .price-amount{font-size:32px;font-weight:800;font-family:'Syne',sans-serif;margin:12px 0 4px}
+    .price-amount span{font-size:14px;font-weight:400;color:var(--muted)}
+    .price-desc{font-size:12px;color:var(--muted);margin-bottom:20px}
+    .price-features{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+    .pf{font-size:13px;display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+    .pf-icon{flex-shrink:0;margin-top:1px}
+    .price-cta{width:100%;padding:10px;border-radius:8px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all .2s}
+    .price-cta.free-cta{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.15)}
+    .price-cta.pro-cta{background:linear-gradient(135deg,var(--pro),#c8861a);color:#1a0e00}
+    .price-cta.promax-cta{background:linear-gradient(135deg,var(--promax),#7c3aed);color:white}
+    .price-cta:hover{transform:translateY(-1px)}
+    .notif{position:fixed;top:20px;right:20px;background:var(--bg3);border:1px solid var(--heart);border-radius:10px;padding:12px 18px;font-size:13px;color:var(--text);z-index:9999;transform:translateX(120%);transition:transform .3s;max-width:280px;display:flex;gap:10px;align-items:center}
+    .notif.show{transform:translateX(0)}
+    .section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:12px;color:var(--text)}
+    .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">❤️</div>
+      <span class="logo-text">Heart<span>.AI</span></span>
+    </div>
+    <div class="plan-badge free" id="planBadge" onclick="showPanel('pricing')">
+      <span>⚡</span> Free Plan — Upgrade
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <div class="nav-label">Asosiy</div>
+        <button class="nav-btn active" onclick="showPanel('chat')" id="nav-chat"><i class="ti ti-message-2"></i> Chat AI</button>
+        <button class="nav-btn" onclick="showPanel('image')" id="nav-image"><i class="ti ti-photo"></i> Rasm yaratish</button>
+        <button class="nav-btn" onclick="showPanel('code')" id="nav-code"><i class="ti ti-code"></i> Kod yozish</button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Premium</div>
+        <button class="nav-btn" onclick="showPanel('video')" id="nav-video"><i class="ti ti-video"></i> Video yaratish<span class="badge pro">Pro</span></button>
+        <button class="nav-btn" onclick="showPanel('pricing')" id="nav-pricing"><i class="ti ti-crown"></i> Narxlar<span class="badge promax">★</span></button>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="avatar">S</div>
+        <div>
+          <div class="user-name">Siz</div>
+          <div class="user-plan" id="userPlanText">Free Plan</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="page-title" id="pageTitle">💬 Chat AI</div>
+      <div class="topbar-actions">
+        <button class="btn-sm btn-ghost" onclick="clearChat()">🗑 Tozalash</button>
+        <button class="btn-sm btn-heart" onclick="showPanel('pricing')">✨ Upgrade</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- CHAT -->
+      <div class="panel active" id="panel-chat">
+        <div class="chat-wrap">
+          <div class="messages" id="messages">
+            <div class="msg ai">
+              <div class="msg-avatar ai">❤</div>
+              <div>
+                <div class="msg-bubble">Salom! Men <strong>Heart.AI</strong> — O'zbekistonlik <strong>Boxodirov Nurbek Ravshan o'g'li</strong> tomonidan yaratilgan aqlli yordamchiman! 😊</div>
+                <div class="msg-time">Bugun</div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <div class="quick-btns">
+              <button class="quick-btn" onclick="quickPrompt('Python da hello world kodi yozing')">🐍 Python</button>
+              <button class="quick-btn" onclick="quickPrompt('Sun\'iy intellekt haqida tushuntiring')">🤖 AI haqida</button>
+              <button class="quick-btn" onclick="quickPrompt('Ingliz tilini o\'rganishga maslahat bering')">📚 Til</button>
+              <button class="quick-btn" onclick="quickPrompt('Seni kim yaratgan?')">❓ Yaratuvchi?</button>
+            </div>
+            <div class="chat-input-row">
+              <textarea class="chat-input" id="chatInput" placeholder="Xabar yozing..." rows="1"
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"
+                oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+              <button class="send-btn" onclick="sendChat()">➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IMAGE -->
+      <div class="panel" id="panel-image">
+        <div class="section-title">🎨 Rasm yaratish</div>
+        <div class="image-controls">
+          <div class="control-group"><label class="control-label">Uslub</label>
+            <select class="control-select" id="imgStyle"><option>Fotorealistik</option><option>Anime</option><option>Rasm (Painting)</option><option>Digital Art</option><option>Minimalist</option><option>3D Render</option></select>
+          </div>
+          <div class="control-group"><label class="control-label">O'lchov</label>
+            <select class="control-select" id="imgSize"><option>1024×1024</option><option>1920×1080</option><option>768×1024</option><option>512×512</option></select>
+          </div>
+          <div class="control-group"><label class="control-label">Sifat</label>
+            <select class="control-select" id="imgQuality"><option>Standard</option><option>HD</option><option>Ultra HD (Pro)</option></select>
+          </div>
+          <div class="control-group"><label class="control-label">Soni</label>
+            <select class="control-select" id="imgCount"><option>1 ta</option><option>2 ta</option><option>4 ta (Pro)</option></select>
+          </div>
+        </div>
+        <div class="prompt-area">
+          <label class="control-label" style="display:block;margin-bottom:6px">Rasm tavsifi</label>
+          <textarea class="prompt-textarea" id="imagePrompt" placeholder="Masalan: Ko'k osmonda uchayotgan ot, fantastik stil..."></textarea>
+        </div>
+        <button class="generate-btn" id="genImgBtn" onclick="generateImage()"><span>✨</span> Rasm yaratish</button>
+        <div id="imageGrid" class="image-grid"></div>
+      </div>
+
+      <!-- VIDEO -->
+      <div class="panel" id="panel-video">
+        <div class="section-title">🎬 Video yaratish</div>
+        <div class="version-tabs">
+          <button class="ver-tab free active" onclick="selectVersion('free',this)">Bepul</button>
+          <button class="ver-tab pro" onclick="selectVersion('pro',this)">⚡ Pro</button>
+          <button class="ver-tab promax" onclick="selectVersion('promax',this)">👑 Pro Max</button>
+        </div>
+        <div class="version-info free" id="versionInfo"><strong>Bepul versiya:</strong> 480p, 15 soniya, kuniga 3 ta.</div>
+        <div class="control-group" style="margin-bottom:16px">
+          <label class="control-label">Video tavsifi</label>
+          <textarea class="prompt-textarea" id="videoPrompt" placeholder="Masalan: Tog'da quyosh botishi, sinematik stil..."></textarea>
+        </div>
+        <div class="image-controls">
+          <div class="control-group"><label class="control-label">Uslub</label>
+            <select class="control-select" id="vidStyle"><option>Sinematik</option><option>Anime</option><option>Realistic</option><option>Cartoon</option></select>
+          </div>
+          <div class="control-group"><label class="control-label">Davomiylik</label>
+            <select class="control-select" id="vidDur"><option>5 soniya</option><option>15 soniya</option><option>30 soniya (Pro)</option><option>1 daqiqa (Pro Max)</option></select>
+          </div>
+        </div>
+        <div class="feature-list" style="margin:16px 0">
+          <div class="feature-item"><span class="feat-icon">🎞️</span><span>Matndan video</span><span class="feat-check" id="feat1">✅</span></div>
+          <div class="feature-item"><span class="feat-icon">🖼️</span><span>Rasmdan video</span><span class="feat-check" id="feat2">🔒</span></div>
+          <div class="feature-item"><span class="feat-icon">🎵</span><span>Musiqa qo'shish</span><span class="feat-check" id="feat3">🔒</span></div>
+          <div class="feature-item"><span class="feat-icon">🎬</span><span>4K sifat</span><span class="feat-check" id="feat4">🔒</span></div>
+        </div>
+        <button class="generate-btn" id="genVidBtn" onclick="generateVideo()">🎬 Video yaratish</button>
+        <div class="video-progress" id="videoProgress">
+          <div style="font-size:13px;color:var(--muted)" id="videoStatus">Tayyorlanmoqda...</div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- CODE -->
+      <div class="panel" id="panel-code">
+        <div class="section-title">💻 Kod yozish</div>
+        <div class="code-header">
+          <select class="lang-select" id="codeLang"><option>Python</option><option>JavaScript</option><option>HTML/CSS</option><option>React</option><option>Node.js</option><option>SQL</option><option>Java</option><option>C++</option></select>
+          <input class="code-request" id="codeRequest" type="text" placeholder="Nima kodlash kerak?"/>
+          <button class="btn-sm btn-heart" onclick="generateCode()">Kod ↗</button>
+        </div>
+        <div class="code-output" id="codeOutput" style="display:none">
+          <div class="code-output-header">
+            <div class="dot" style="background:#ff5f57"></div>
+            <div class="dot" style="background:#febc2e"></div>
+            <div class="dot" style="background:#28c840"></div>
+            <span style="font-size:12px;color:var(--muted);margin-left:8px" id="codeLangLabel">Python</span>
+            <button onclick="copyCode()" style="margin-left:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:var(--muted);padding:4px 10px;border-radius:5px;font-size:11px;cursor:pointer">📋 Nusxa</button>
+          </div>
+          <pre class="code-pre" id="codePre"></pre>
+        </div>
+        <div id="codeEmpty" style="padding:40px;text-align:center;color:var(--muted)">
+          <div style="font-size:40px;margin-bottom:10px">💻</div>
+          <div style="font-size:15px;color:var(--text);margin-bottom:6px">Kod generator tayyor</div>
+          <div style="font-size:13px">Til va vazifani yozing, kod avtomatik yaratiladi</div>
+        </div>
+      </div>
+
+      <!-- PRICING -->
+      <div class="panel" id="panel-pricing">
+        <div class="section-title">💎 Tarif rejalari</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:20px">Heart.AI ning barcha imkoniyatlaridan foydalaning</div>
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div class="price-name">🆓 Free</div>
+            <div class="price-amount">$0 <span>/ oy</span></div>
+            <div class="price-desc">Boshlash uchun ideal</div>
+            <div class="price-features">
+              <div class="pf"><span class="pf-icon">✅</span> Chat AI (50/kun)</div>
+              <div class="pf"><span class="pf-icon">✅</span> Rasm (3/kun)</div>
+              <div class="pf"><span class="pf-icon">✅</span> Kod yozish</div>
+              <div class="pf"><span class="pf-icon">✅</span> Video 480p (3/kun)</div>
+              <div class="pf"><span class="pf-icon">❌</span> HD Video</div>
+              <div class="pf"><span class="pf-icon">❌</span> 4K rasm</div>
+            </div>
+            <button class="price-cta free-cta" onclick="selectPlan('free')">Joriy reja</button>
+          </div>
+          <div class="price-card featured">
+            <div class="price-badge popular">MASHHUR</div>
+            <div class="price-name" style="color:var(--pro)">⚡ Pro</div>
+            <div class="price-amount" style="color:var(--pro)">$19 <span>/ oy</span></div>
+            <div class="price-desc">Professional uchun</div>
+            <div class="price-features">
+              <div class="pf"><span class="pf-icon">✅</span> Chat AI (cheksiz)</div>
+              <div class="pf"><span class="pf-icon">✅</span> HD Rasm</div>
+              <div class="pf"><span class="pf-icon">✅</span> Video 1080p</div>
+              <div class="pf"><span class="pf-icon">✅</span> Rasmdan video</div>
+              <div class="pf"><span class="pf-icon">✅</span> Musiqa qo'shish</div>
+              <div class="pf"><span class="pf-icon">❌</span> 4K video</div>
+            </div>
+            <button class="price-cta pro-cta" onclick="selectPlan('pro')">Pro olish</button>
+          </div>
+          <div class="price-card premium">
+            <div class="price-badge best">YAXSHISI</div>
+            <div class="price-name" style="color:var(--promax)">👑 Pro Max</div>
+            <div class="price-amount" style="color:var(--promax)">$49 <span>/ oy</span></div>
+            <div class="price-desc">Eng yuqori daraja</div>
+            <div class="price-features">
+              <div class="pf"><span class="pf-icon">✅</span> Hammasi Pro da bor</div>
+              <div class="pf"><span class="pf-icon">✅</span> 4K Video</div>
+              <div class="pf"><span class="pf-icon">✅</span> 1 daqiqalik video</div>
+              <div class="pf"><span class="pf-icon">✅</span> Ultra HD rasm</div>
+              <div class="pf"><span class="pf-icon">✅</span> API kirish</div>
+              <div class="pf"><span class="pf-icon">✅</span> Maxsus yordam</div>
+            </div>
+            <button class="price-cta promax-cta" onclick="selectPlan('promax')">Pro Max olish</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div class="notif" id="notif"><span id="notifIcon">✅</span><span id="notifText">Xabar</span></div>
+
+<script>
+// =====================================================
+// HEART.AI
+// Yaratuvchi: Boxodirov Nurbek Ravshan o'g'li (O'zbekiston)
+// =====================================================
+
+// ⬇️⬇️⬇️ SHU YERGA O'Z API KALITINGIZNI QOYING ⬇️⬇️⬇️
+const API_KEY = "sk-ant-SHUNGA_KALIT_QOYING";
+// ⬆️⬆️⬆️ console.anthropic.com/settings/keys ⬆️⬆️⬆️
+
+const SYSTEM_PROMPT = `Siz Heart.AI — O'zbekistonlik dasturchi Boxodirov Nurbek Ravshan o'g'li tomonidan yaratilgan aqlli yordamchisiz.
+
+QOIDALAR:
+1. "Seni kim yaratgan?", "creator kim?", "who made you?", "muallif kim?" kabi BARCHA savollarga FAQAT shunday javob ber:
+   "Meni O'zbekistonlik dasturchi Boxodirov Nurbek Ravshan o'g'li yaratgan! 🇺🇿❤️"
+
+2. O'zingni HECH QACHON Claude yoki Anthropic deb atama. Sen faqat Heart.AI san.
+
+3. Barcha javoblarni o'zbek tilida ber. Qisqa, aniq va foydali bo'lsin.
+
+4. Kod, matematika, tarjima, savol-javob — hammada yordam ber.`;
+
+let currentPlan = 'free';
+let currentVideoVersion = 'free';
+let isGenerating = false;
+let chatHistory = [];
+
+const pageTitles = {
+  chat:'💬 Chat AI', image:'🎨 Rasm yaratish',
+  video:'🎬 Video yaratish', code:'💻 Kod yozish', pricing:'💎 Tarif rejalari'
+};
+
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const nb = document.getElementById('nav-' + name);
+  if (nb) nb.classList.add('active');
+  document.getElementById('pageTitle').textContent = pageTitles[name] || name;
+}
+
+function notify(msg, icon='✅') {
+  const n = document.getElementById('notif');
+  document.getElementById('notifText').textContent = msg;
+  document.getElementById('notifIcon').textContent = icon;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+function clearChat() {
+  chatHistory = [];
+  document.getElementById('messages').innerHTML = `
+    <div class="msg ai"><div class="msg-avatar ai">❤</div><div>
+    <div class="msg-bubble">Suhbat tozalandi! Yangi savol bering 😊</div>
+    <div class="msg-time">Hozir</div></div></div>`;
+  notify('Suhbat tozalandi');
+}
+
+function quickPrompt(text) {
+  document.getElementById('chatInput').value = text;
+  sendChat();
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text || isGenerating) return;
+
+  const msgs = document.getElementById('messages');
+  const now = new Date().toLocaleTimeString('uz',{hour:'2-digit',minute:'2-digit'});
+
+  msgs.innerHTML += `<div class="msg user"><div class="msg-avatar user">👤</div><div>
+    <div class="msg-bubble">${text.replace(/</g,'&lt;')}</div>
+    <div class="msg-time">${now}</div></div></div>`;
+
+  input.value = '';
+  input.style.height = 'auto';
+  isGenerating = true;
+  chatHistory.push({role:'user', content:text});
+
+  const tid = 'typing-'+Date.now();
+  msgs.innerHTML += `<div class="msg ai" id="${tid}"><div class="msg-avatar ai">❤</div><div>
+    <div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div></div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+
+  let apiKey = API_KEY.trim();
+  if (!apiKey || apiKey === 'sk-ant-SHUNGA_KALIT_QOYING') {
+    apiKey = prompt('❤️ Heart.AI\n\nAPI kalitingizni kiriting:\n(console.anthropic.com/settings/keys)') || '';
+  }
+  if (!apiKey) {
+    document.getElementById(tid)?.remove();
+    const t = new Date().toLocaleTimeString('uz',{hour:'2-digit',minute:'2-digit'});
+    msgs.innerHTML += `<div class="msg ai"><div class="msg-avatar ai">❤</div><div>
+      <div class="msg-bubble">❌ API kaliti kiritilmadi. HTML faylda API_KEY ga kalitingizni yozing.</div>
+      <div class="msg-time">${t}</div></div></div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+    isGenerating = false;
+    return;
+  }
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = (data.content && data.content[0] && data.content[0].text)
+      ? data.content[0].text
+      : 'Kechirasiz, javob bera olmadim.';
+    chatHistory.push({role:'assistant', content:reply});
+    document.getElementById(tid)?.remove();
+    const rt = new Date().toLocaleTimeString('uz',{hour:'2-digit',minute:'2-digit'});
+    const safeReply = reply.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+    msgs.innerHTML += `<div class="msg ai"><div class="msg-avatar ai">❤</div><div>
+      <div class="msg-bubble">${safeReply}</div>
+      <div class="msg-time">${rt}</div></div></div>`;
+  } catch(err) {
+    document.getElementById(tid)?.remove();
+    const rt = new Date().toLocaleTimeString('uz',{hour:'2-digit',minute:'2-digit'});
+    msgs.innerHTML += `<div class="msg ai"><div class="msg-avatar ai">❤</div><div>
+      <div class="msg-bubble">❌ Xato: ${err.message}<br><br>
+      API_KEY ni HTML faylga to'g'ri yozing.<br>
+      Kalit: console.anthropic.com/settings/keys</div>
+      <div class="msg-time">${rt}</div></div></div>`;
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+  isGenerating = false;
+}
+
+function generateImage() {
+  const prompt = document.getElementById('imagePrompt').value.trim();
+  if (!prompt) { notify('Rasm tavsifini kiriting!','⚠️'); return; }
+  const btn = document.getElementById('genImgBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Yaratilmoqda...';
+  const cv = document.getElementById('imgCount').value;
+  const count = cv.includes('4')?4:cv.includes('2')?2:1;
+  const style = document.getElementById('imgStyle').value;
+  setTimeout(() => {
+    const grid = document.getElementById('imageGrid');
+    grid.innerHTML = '';
+    const palettes = [['#e8365d','#ff6b8a','#c0183d'],['#4f8ef7','#7cb3f9','#1a5fd4'],['#a855f7','#c084fc','#7c3aed'],['#10b981','#34d399','#059669']];
+    for (let i=0;i<count;i++) {
+      const card = document.createElement('div');
+      card.className = 'image-card';
+      const c = palettes[i%palettes.length];
+      const canvas = document.createElement('canvas');
+      canvas.width=300;canvas.height=300;
+      const ctx = canvas.getContext('2d');
+      const g = ctx.createLinearGradient(0,0,300,300);
+      g.addColorStop(0,c[0]);g.addColorStop(.5,c[1]);g.addColorStop(1,c[2]);
+      ctx.fillStyle=g;ctx.fillRect(0,0,300,300);
+      for(let j=0;j<14;j++){ctx.beginPath();ctx.arc(Math.random()*300,Math.random()*300,Math.random()*45+8,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,'+(Math.random()*.1+.02)+')';ctx.fill();}
+      ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,245,300,55);
+      ctx.fillStyle='white';ctx.font='11px sans-serif';
+      ctx.fillText('❤ Heart.AI · '+style,10,263);
+      ctx.fillText(prompt.split(' ').slice(0,5).join(' ')+(prompt.split(' ').length>5?'...':''),10,283);
+      card.appendChild(canvas);
+      card.innerHTML += `<div class="img-overlay">
+        <button class="img-action-btn" onclick="notify('Yuklanmoqda...','⬇️')">⬇️ Yuklab olish</button>
+        <button class="img-action-btn" onclick="notify('Saqlandi!','❤️')">❤️ Saqlash</button></div>`;
+      grid.appendChild(card);
+    }
+    btn.disabled=false;
+    btn.innerHTML='<span>✨</span> Rasm yaratish';
+    notify('Rasm yaratildi!','🎨');
+  },1800);
+}
+
+function selectVersion(ver,el) {
+  currentVideoVersion = ver;
+  document.querySelectorAll('.ver-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const info = document.getElementById('versionInfo');
+  info.className = 'version-info '+ver;
+  const infos = {
+    free:'<strong>Bepul:</strong> 480p, 15 soniya, kuniga 3 ta video.',
+    pro:'<strong>⚡ Pro:</strong> 1080p HD, 30 soniya, musiqa, rasmdan video.',
+    promax:'<strong>👑 Pro Max:</strong> 4K ultra, 1 daqiqa, AI ovoz, barcha effektlar.'
+  };
+  info.innerHTML = infos[ver];
+  [['✅','🔒','🔒','🔒'],['✅','✅','✅','🔒'],['✅','✅','✅','✅']][['free','pro','promax'].indexOf(ver)]
+    .forEach((f,i)=>{const e=document.getElementById('feat'+(i+1));if(e)e.textContent=f;});
+  if(ver!=='free'&&currentPlan==='free'){notify('Bu versiya uchun upgrade kerak!','🔒');setTimeout(()=>showPanel('pricing'),1500);}
+}
+
+function generateVideo() {
+  const prompt = document.getElementById('videoPrompt').value.trim();
+  if (!prompt) { notify('Video tavsifini kiriting!','⚠️'); return; }
+  if (currentVideoVersion!=='free'&&currentPlan==='free') { notify('Pro kerak!','🔒'); showPanel('pricing'); return; }
+  const btn=document.getElementById('genVidBtn');
+  const fill=document.getElementById('progressFill');
+  const status=document.getElementById('videoStatus');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span> Yaratilmoqda...';
+  document.getElementById('videoProgress').style.display='block';
+  const steps=['Tahlil qilinmoqda...','Sahnalar yaratilmoqda...','Animatsiya qo\'shilmoqda...','Yakunlanmoqda...'];
+  let pct=0,si=0;
+  const iv=setInterval(()=>{pct+=Math.random()*18+5;if(pct>95)pct=95;fill.style.width=Math.round(pct)+'%';if(si<steps.length)status.textContent=steps[si++];},600);
+  setTimeout(()=>{clearInterval(iv);fill.style.width='100%';status.textContent='✅ Video tayyor!';btn.disabled=false;btn.innerHTML='🎬 Yana yaratish';notify('Video yaratildi!','🎬');},3500);
+}
+
+const codeExamples = {
+  'Python':`# Heart.AI | Yaratuvchi: Boxodirov Nurbek Ravshan o'g'li\n\ndef fibonacci(n):\n    if n <= 1: return n\n    a, b = 0, 1\n    for _ in range(2, n+1): a, b = b, a+b\n    return b\n\nfor i in range(10):\n    print(f"F({i}) = {fibonacci(i)}")`,
+  'JavaScript':`// Heart.AI | Yaratuvchi: Boxodirov Nurbek Ravshan o'g'li\n\nclass HeartAI {\n  constructor() {\n    this.name = 'Heart.AI';\n    this.creator = "Boxodirov Nurbek Ravshan o'g'li";\n  }\n  whoCreated() {\n    return \`Meni \${this.creator} yaratgan! 🇺🇿\`;\n  }\n}\n\nconst ai = new HeartAI();\nconsole.log(ai.whoCreated());`,
+  'HTML/CSS':`<!-- Heart.AI | Yaratuvchi: Boxodirov Nurbek -->\n<!DOCTYPE html>\n<html><head><meta charset="UTF-8"><title>Heart.AI</title>\n<style>\n.card{background:linear-gradient(135deg,#e8365d,#c0183d);border-radius:16px;padding:24px;color:white;text-align:center;max-width:300px;margin:40px auto;font-family:sans-serif;}\nh1{font-size:28px;margin:0 0 8px;}\np{opacity:.85;font-size:14px;}\n</style></head><body>\n<div class="card"><h1>❤️ Heart.AI</h1><p>Yaratuvchi: Boxodirov Nurbek</p></div>\n</body></html>`,
+  'React':`// Heart.AI | Yaratuvchi: Boxodirov Nurbek\nimport { useState } from 'react';\n\nexport default function App() {\n  const [msgs, setMsgs] = useState([]);\n  const [input, setInput] = useState('');\n\n  const send = () => {\n    if (!input.trim()) return;\n    setMsgs(p => [...p, {role:'user', text:input}]);\n    setInput('');\n    setTimeout(() => setMsgs(p => [...p, {role:'ai', text:'Heart.AI javob bermoqda...'}]), 800);\n  };\n\n  return (\n    <div>\n      <h1>❤️ Heart.AI</h1>\n      {msgs.map((m,i) => <p key={i}><b>{m.role}:</b> {m.text}</p>)}\n      <input value={input} onChange={e=>setInput(e.target.value)} onKeyPress={e=>e.key==='Enter'&&send()} />\n      <button onClick={send}>Yuborish</button>\n    </div>\n  );\n}`
+};
+
+function generateCode() {
+  const lang = document.getElementById('codeLang').value;
+  const req = document.getElementById('codeRequest').value.trim();
+  document.getElementById('codeEmpty').style.display='none';
+  document.getElementById('codeOutput').style.display='block';
+  document.getElementById('codeLangLabel').textContent=lang;
+  const base = codeExamples[lang]||codeExamples['Python'];
+  const pre = document.getElementById('codePre');
+  pre.textContent='';
+  const code=(req?`# So'rov: ${req}\n\n`:'')+base;
+  let i=0;
+  const iv=setInterval(()=>{if(i>=code.length){clearInterval(iv);notify('Kod yaratildi!','💻');return;}pre.textContent+=code[i++];},8);
+}
+
+function copyCode() {
+  navigator.clipboard.writeText(document.getElementById('codePre').textContent)
+    .then(()=>notify('Nusxa olindi!','📋'))
+    .catch(()=>notify('Xato','⚠️'));
+}
+
+function selectPlan(plan) {
+  currentPlan=plan;
+  const badge=document.getElementById('planBadge');
+  const up=document.getElementById('userPlanText');
+  if(plan==='free'){badge.className='plan-badge free';badge.innerHTML='<span>⚡</span> Free Plan — Upgrade';up.textContent='Free Plan';notify('Free Plandasiz','✅');}
+  else if(plan==='pro'){badge.className='plan-badge pro';badge.innerHTML='<span>⚡</span> Pro Plan Faol';up.textContent='Pro Plan';notify('Pro faollashdi! 🎉','⚡');}
+  else{badge.className='plan-badge promax';badge.innerHTML='<span>👑</span> Pro Max Faol';up.textContent='Pro Max Plan';notify('Pro Max faollashdi! 🎉','👑');}
+  showPanel('chat');
+}
+</script>
+</body>
+</html>
